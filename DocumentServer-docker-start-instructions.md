@@ -10,6 +10,16 @@ docker exec -it ds-redis /var/www/onlyoffice/documentserver/npm/node_modules/.bi
 docker exec -it ds-redis supervisorctl restart all
 ```
 
+### ds-custom-redis-cluster
+
+```
+docker run --name ds-redis-cluster -itd -p 80:80 -e REDIS_SERVER_HOST='REDIS_CLUSTER_IP' -e REDIS_SERVER_PORT='6379' -v /opt/onlyoffice/Data:/var/www/onlyoffice/Data onlyoffice/documentserver-ie
+sleep 30 # init doc-server
+docker exec -it ds-redis-cluster sed -i 's/600000/100000/g' /var/www/onlyoffice/documentserver/server/Metrics/config/config.js
+docker exec -it ds-redis-cluster /var/www/onlyoffice/documentserver/npm/node_modules/.bin/json -f /etc/onlyoffice/documentserver/default.json -I -e 'this.statsd.useMetrics=true'
+docker exec -it ds-redis-cluster supervisorctl restart all
+```
+
 ### ds-custom-rabbit
 
 ```
