@@ -19,3 +19,13 @@ docker exec -it ds-rabbit sed -i 's/600000/100000/g' /var/www/onlyoffice/documen
 docker exec -it ds-rabbit /var/www/onlyoffice/documentserver/npm/node_modules/.bin/json -f /etc/onlyoffice/documentserver/default.json -I -e 'this.statsd.useMetrics=true'
 docker exec -it ds-rabbit supervisorctl restart all
 ```
+
+### ds-custom-postgres
+
+```
+docker run --name ds-postgre -itd -p 80:80 -e POSTGRESQL_SERVER_HOST='POSTGRES_IP' -e POSTGRESQL_SERVER_PORT=5432 -e POSTGRESQL_SERVER_DB_NAME='onlyoffice' -e POSTGRESQL_SERVER_USER='onlyoffice' -e POSTGRESQL_SERVER_PASS='onlyoffice' -v /opt/onlyoffice/Data:/var/www/onlyoffice/Data onlyoffice/documentserver
+sleep 30 # init doc-server
+docker exec -it ds-postgre sed -i 's/600000/100000/g' /var/www/onlyoffice/documentserver/server/Metrics/config/config.js
+docker exec -it ds-postgre /var/www/onlyoffice/documentserver/npm/node_modules/.bin/json -f /etc/onlyoffice/documentserver/default.json -I -e 'this.statsd.useMetrics=true'
+docker exec -it ds-postgre supervisorctl restart all
+```
